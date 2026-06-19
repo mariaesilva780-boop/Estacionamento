@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum StatusVaga {
+  LIVRE
+  OCUPADA
+}
+
+model Cliente {
+  id       Int       @id @default(autoincrement())
+  nome     String
+  telefone String
+  email    String
+  veiculos Veiculo[]
+}
+
+model Veiculo {
+  id            Int             @id @default(autoincrement())
+  placa         String          @unique
+  modelo        String
+  marca         String
+  tipo          String
+  cor           String
+  clienteId     Int
+  cliente       Cliente         @relation(fields: [clienteId], references: [id])
+  movimentacoes Movimentacao[]
+}
+
+
+model Vaga {
+  id            Int             @id @default(autoincrement())
+  numero        String          @unique
+  status        StatusVaga      @default(LIVRE)
+  movimentacoes Movimentacao[]
+}
+
+model Usuario {
+  id            Int             @id @default(autoincrement())
+  nome          String
+  login         String          @unique
+  senha         String
+  movimentacoes Movimentacao[]
+}
+
+model Movimentacao {
+  id          Int      @id @default(autoincrement())
+  dataEntrada DateTime @default(now())
+  dataSaida   DateTime?
+  valorTotal  Float?
+  veiculoId   Int
+  vagaId      Int
+  usuarioId   Int
+
+  veiculo Veiculo @relation(fields: [veiculoId], references: [id])
+  vaga    Vaga    @relation(fields: [vagaId], references: [id])
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+}
